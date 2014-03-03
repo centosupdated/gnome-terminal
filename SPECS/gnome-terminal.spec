@@ -8,7 +8,7 @@
 Summary: Terminal emulator for GNOME
 Name: gnome-terminal
 Version: 3.8.4
-Release: 1%{?dist}
+Release: 8%{?dist}
 License: GPLv3+ and GFDL
 Group: User Interface/Desktops
 URL: http://www.gnome.org/
@@ -32,12 +32,33 @@ BuildRequires: libuuid-devel
 Requires: gsettings-desktop-schemas
 Requires: vte3%{?_isa} >= %{vte_version}
 
+# https://bugzilla.redhat.com/show_bug.cgi?id=1030434
+# Scrollbar option "Visible only when necessary" does not work in gnome-terminal
+Patch0: 0001-prefs-Replace-scrollbar-policy-combo-with-checkbox.patch
+
+# https://bugzilla.redhat.com/show_bug.cgi?id=952664
+# missing quit in super menu
+Patch1: add-quit-to-appmenu.patch
+
+# https://bugzilla.redhat.com/show_bug.cgi?id=1034618
+# [zh_CN] Redundant mnemonics & underlines in preferences dialog
+Patch2: update-simplified-chinese-l10n.patch
+
+# https://bugzilla.redhat.com/show_bug.cgi?id=1030352
+# [gnome-terminal] Translations incomplete
+Patch3: complete-l10n.patch
+
 %description
 gnome-terminal is a terminal emulator for GNOME. It features the ability to use
 multiple terminals in a single window (tabs) and profiles support.
 
 %prep
 %setup -q
+
+%patch0 -p1 -b .replace-scrollbar-policy-combo-with-checkbox
+%patch1 -p1 -b .add-quit-to-appmenu.patch
+%patch2 -p1 -b .update-simplified-chinese-l10n
+%patch3 -p1 -b .complete-l10n
 
 %build
 %configure --with-gtk=3.0
@@ -71,6 +92,28 @@ fi
 %{_datadir}/glib-2.0/schemas/org.gnome.Terminal.gschema.xml
 
 %changelog
+* Mon Mar  3 2014 Matthias Clasen <mclasen@redhat.com> - 3.8.4-8
+- Rebuild
+Resolves: #1070811
+
+* Fri Jan 24 2014 Daniel Mach <dmach@redhat.com> - 3.8.4-7
+- Mass rebuild 2014-01-24
+
+* Fri Dec 27 2013 Daniel Mach <dmach@redhat.com> - 3.8.4-6
+- Mass rebuild 2013-12-27
+
+* Tue Dec 10 2013 Zeeshan Ali <zeenix@redhat.com> - 3.8.4-5
+- Fix #1030352.
+
+* Tue Dec 10 2013 Zeeshan Ali <zeenix@redhat.com> - 3.8.4-4
+- Fix #1034618.
+
+* Mon Dec  9 2013 Zeeshan Ali <zeenix@redhat.com> - 3.8.4-3
+- Fix #952664.
+
+* Tue Nov 19 2013 Zeeshan Ali <zeenix@redhat.com> - 3.8.4-2
+- Fix #1030434.
+
 * Mon Jul  8 2013 Matthias Clasen <mclasen@redhat.com> - 3.8.4-1
 - Update to 3.8.4
 - Fixes a crash on session resume (#981440)
