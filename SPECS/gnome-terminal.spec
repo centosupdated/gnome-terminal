@@ -1,25 +1,35 @@
 %define gettext_package gnome-terminal
 
-%define glib2_version 2.33.2
-%define gtk3_version 3.6.0
-%define vte_version 0.34.6
+%define glib2_version 2.40.0
+%define gtk3_version 3.10.0
+%define vte_version 0.38.0
 %define desktop_file_utils_version 0.2.90
 
 Summary: Terminal emulator for GNOME
 Name: gnome-terminal
-Version: 3.8.4
-Release: 8%{?dist}
+Version: 3.14.3
+Release: 3%{?dist}
 License: GPLv3+ and GFDL
 Group: User Interface/Desktops
 URL: http://www.gnome.org/
 #VCS: git:git://git.gnome.org/gnome-terminal
-Source0: http://download.gnome.org/sources/gnome-terminal/3.8/gnome-terminal-%{version}.tar.xz
+Source0: http://download.gnome.org/sources/gnome-terminal/3.14/gnome-terminal-%{version}.tar.xz
+
+Patch0: 0001-Restore-transparency-gnome-3-14.patch
+
+# https://bugzilla.gnome.org/show_bug.cgi?id=745958
+Patch1: 0001-Make-the-ActiveTerminal-field-in-the-config-file-for.patch
+
+Patch2: 0001-RHEL-doesn-t-have-appdata-tools.patch
+
+# https://bugzilla.gnome.org/show_bug.cgi?id=730128
+Patch3: 0001-window-Pass-tab-switching-keys-to-the-terminal-for-t.patch
 
 BuildRequires: glib2-devel >= %{glib2_version}
 BuildRequires: GConf2-devel
 BuildRequires: gtk3-devel >= %{gtk3_version}
 BuildRequires: gsettings-desktop-schemas-devel
-BuildRequires: vte3-devel >= %{vte_version}
+BuildRequires: vte291-devel >= %{vte_version}
 BuildRequires: desktop-file-utils >= %{desktop_file_utils_version}
 BuildRequires: gettext
 BuildRequires: intltool
@@ -28,45 +38,48 @@ BuildRequires: autoconf automake libtool
 BuildRequires: itstool
 BuildRequires: dconf-devel
 BuildRequires: libuuid-devel
+BuildRequires: nautilus-devel
+BuildRequires: gnome-shell
+BuildRequires: vala
+BuildRequires: vala-devel
+BuildRequires: vala-tools
+BuildRequires: yelp-tools
 
+Requires: dbus-x11
+Requires: glib2%{?_isa} >= %{glib2_version}
 Requires: gsettings-desktop-schemas
-Requires: vte3%{?_isa} >= %{vte_version}
-
-# https://bugzilla.redhat.com/show_bug.cgi?id=1030434
-# Scrollbar option "Visible only when necessary" does not work in gnome-terminal
-Patch0: 0001-prefs-Replace-scrollbar-policy-combo-with-checkbox.patch
-
-# https://bugzilla.redhat.com/show_bug.cgi?id=952664
-# missing quit in super menu
-Patch1: add-quit-to-appmenu.patch
-
-# https://bugzilla.redhat.com/show_bug.cgi?id=1034618
-# [zh_CN] Redundant mnemonics & underlines in preferences dialog
-Patch2: update-simplified-chinese-l10n.patch
-
-# https://bugzilla.redhat.com/show_bug.cgi?id=1030352
-# [gnome-terminal] Translations incomplete
-Patch3: complete-l10n.patch
+Requires: gtk3%{?_isa} >= %{gtk3_version}
+Requires: vte291%{?_isa} >= %{vte_version}
 
 %description
 gnome-terminal is a terminal emulator for GNOME. It features the ability to use
 multiple terminals in a single window (tabs) and profiles support.
 
+%package nautilus
+Summary: GNOME Terminal extension for Nautilus
+Requires: %{name}%{?_isa} = %{version}-%{release}
+
+%description nautilus
+This package provides a Nautilus extension that adds the 'Open in Terminal'
+option to the right-click context menu in Nautilus.
+
 %prep
 %setup -q
-
-%patch0 -p1 -b .replace-scrollbar-policy-combo-with-checkbox
-%patch1 -p1 -b .add-quit-to-appmenu.patch
-%patch2 -p1 -b .update-simplified-chinese-l10n
-%patch3 -p1 -b .complete-l10n
+%patch0 -p1
+%patch1 -p1
+%patch2 -p1
+%patch3 -p1
 
 %build
-%configure --with-gtk=3.0
+autoreconf --force --install
+%configure --disable-static --with-gtk=3.0 --with-nautilus-extension
 
 make %{?_smp_mflags}
 
 %install
 make install DESTDIR=$RPM_BUILD_ROOT
+
+rm -f $RPM_BUILD_ROOT%{_libdir}/nautilus/extensions-3.0/*.la
 
 %find_lang %{gettext_package} --with-gnome
 
@@ -85,16 +98,40 @@ fi
 %doc AUTHORS COPYING NEWS
 
 %{_bindir}/gnome-terminal
+%{_datadir}/appdata/gnome-terminal.appdata.xml
 %{_datadir}/applications/gnome-terminal.desktop
 %{_libexecdir}/gnome-terminal-migration
 %{_libexecdir}/gnome-terminal-server
 %{_datadir}/dbus-1/services/org.gnome.Terminal.service
 %{_datadir}/glib-2.0/schemas/org.gnome.Terminal.gschema.xml
+%{_datadir}/gnome-shell
+
+%files nautilus
+%{_libdir}/nautilus/extensions-3.0/libterminal-nautilus.so
 
 %changelog
+* Mon Oct  5 2015 Debarshi Ray <rishi@fedoraproject.org> - 3.14.3-3
+- Pass tab switching keys to the terminal for tabless windows
+- Resolves: #1268255
+
+* Mon Sep 21 2015 Matthias Clasen <mclasen@redhat.com> - 3.14.3-2
+- Drop the dark theme override
+- Resolves: #1264054
+
+* Wed Apr  8 2015 Debarshi Ray <rishi@fedoraproject.org> - 3.14.3-1
+- Update to 3.14.3
+- Drop the appdata-tools BR from RHEL
+- Add BRs on vala-devel, vala-tools and yelp-tools to generate the build
+  scripts
+- Resolves: #1174726, #1180775
+
+* Mon Mar 23 2015 Richard Hughes <rhughes@redhat.com> - 3.14.2-1
+- Update to 3.14.2
+- Resolves: #1174726
+
 * Mon Mar  3 2014 Matthias Clasen <mclasen@redhat.com> - 3.8.4-8
 - Rebuild
-Resolves: #1070811
+- Resolves: #1070811
 
 * Fri Jan 24 2014 Daniel Mach <dmach@redhat.com> - 3.8.4-7
 - Mass rebuild 2014-01-24
