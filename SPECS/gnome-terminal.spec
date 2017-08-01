@@ -1,46 +1,33 @@
 %define gettext_package gnome-terminal
 
 %define glib2_version 2.40.0
-%define gtk3_version 3.10.0
-%define vte_version 0.38.4-2
+%define gtk3_version 3.20.0
+%define vte_version 0.46.0
 %define desktop_file_utils_version 0.2.90
 
 Summary: Terminal emulator for GNOME
 Name: gnome-terminal
-Version: 3.14.3
-Release: 13%{?dist}
+Version: 3.22.1
+Release: 2%{?dist}
 License: GPLv3+ and GFDL
 Group: User Interface/Desktops
 URL: http://www.gnome.org/
 #VCS: git:git://git.gnome.org/gnome-terminal
-Source0: http://download.gnome.org/sources/gnome-terminal/3.14/gnome-terminal-%{version}.tar.xz
+Source0: http://download.gnome.org/sources/gnome-terminal/3.22/gnome-terminal-%{version}.tar.xz
 
-Patch0: 0001-Restore-transparency-gnome-3-14.patch
+Patch0:  0001-Update-Polish-translation.patch
+Patch1:  0001-search-provider-Fix-incorrect-assumption.patch
 
-# https://bugzilla.gnome.org/show_bug.cgi?id=745958
-Patch1: 0001-Make-the-ActiveTerminal-field-in-the-config-file-for.patch
-
-Patch2: 0001-RHEL-doesn-t-have-appdata-tools.patch
-
-# https://bugzilla.gnome.org/show_bug.cgi?id=730128
-Patch3: 0001-window-Pass-tab-switching-keys-to-the-terminal-for-t.patch
-
-Patch4: gnome-terminal-3.14.3-EL7.3_translations.patch
+Patch100: %{name}-notify-open-title-transparency.patch
 
 # https://bugzilla.redhat.com/show_bug.cgi?id=1323217
-Patch5: 0001-Revert-server-Error-out-on-unsupported-locale.patch
+Patch101: %{name}-Revert-server-Error-out-on-unsupported-locale.patch
 
-# https://bugzilla.redhat.com/show_bug.cgi?id=1251885
-Patch6: accel-translations.patch
+Patch102: %{name}-scroll-speed.patch
+Patch103: %{name}-don-t-treat-warnings-as-errors.patch
 
-# https://bugzilla.redhat.com/show_bug.cgi?id=1103380
-Patch7: gnome-terminal-scroll-speed.patch
-
-# https://bugzilla.redhat.com/show_bug.cgi?id=1300826
-Patch8: 0001-Restore-separate-menuitems-for-opening-tabs-and-wind.patch
-
-# https://bugzilla.redhat.com/show_bug.cgi?id=1296110
-Patch9: gnome-terminal-title-options.patch
+# https://bugzilla.redhat.com/show_bug.cgi?id=1379605
+Patch104: %{name}-Update-Japanese-translations-for-RHEL.patch
 
 BuildRequires: glib2-devel >= %{glib2_version}
 BuildRequires: GConf2-devel
@@ -57,10 +44,9 @@ BuildRequires: dconf-devel
 BuildRequires: libuuid-devel
 BuildRequires: nautilus-devel
 BuildRequires: gnome-shell
-BuildRequires: vala
+BuildRequires: pcre2-devel
+BuildRequires: systemd
 BuildRequires: vala-devel
-BuildRequires: vala-tools
-BuildRequires: yelp-tools
 
 Requires: dbus-x11
 Requires: glib2%{?_isa} >= %{glib2_version}
@@ -87,30 +73,27 @@ option to the right-click context menu in Nautilus.
 %setup -q
 %patch0 -p1
 %patch1 -p1
-%patch2 -p1
-%patch3 -p1
-%patch4 -p1
-%patch5 -p1
-%patch6 -p1
-%patch7 -p1
-%patch8 -p1
-%patch9 -p1
+%patch100 -p1
+%patch101 -p1
+%patch102 -p1
+%patch103 -p1
+%patch104 -p1
 
 %build
 autoreconf --force --install
-%configure --disable-static --with-gtk=3.0 --with-nautilus-extension
+%configure --disable-static --disable-gterminal --with-gtk=3.0 --with-nautilus-extension
 
 make %{?_smp_mflags}
 
 %install
-make install DESTDIR=$RPM_BUILD_ROOT
+%make_install
 
 rm -f $RPM_BUILD_ROOT%{_libdir}/nautilus/extensions-3.0/*.la
 
 %find_lang %{gettext_package} --with-gnome
 
 %check
-desktop-file-validate $RPM_BUILD_ROOT%{_datadir}/applications/gnome-terminal.desktop
+desktop-file-validate $RPM_BUILD_ROOT%{_datadir}/applications/org.gnome.Terminal.desktop
 
 %postun
 if [ $1 -eq 0 ] ; then
@@ -121,21 +104,34 @@ fi
 /usr/bin/glib-compile-schemas %{_datadir}/glib-2.0/schemas &> /dev/null || :
 
 %files -f %{gettext_package}.lang
-%doc AUTHORS COPYING NEWS
+%license COPYING
+%doc AUTHORS NEWS
 
 %{_bindir}/gnome-terminal
-%{_datadir}/appdata/gnome-terminal.appdata.xml
-%{_datadir}/applications/gnome-terminal.desktop
+%{_datadir}/appdata/org.gnome.Terminal.appdata.xml
+%{_datadir}/applications/org.gnome.Terminal.desktop
 %{_libexecdir}/gnome-terminal-migration
 %{_libexecdir}/gnome-terminal-server
 %{_datadir}/dbus-1/services/org.gnome.Terminal.service
 %{_datadir}/glib-2.0/schemas/org.gnome.Terminal.gschema.xml
 %{_datadir}/gnome-shell
+%{_userunitdir}/gnome-terminal-server.service
 
 %files nautilus
 %{_libdir}/nautilus/extensions-3.0/libterminal-nautilus.so
+%{_datadir}/appdata/org.gnome.Terminal.Nautilus.metainfo.xml
 
 %changelog
+* Thu May 25 2017 Debarshi Ray <rishi@fedoraproject.org> - 3.22.1-2
+- Update Japanese translations for RHEL
+- Resolves: #1379605
+
+* Tue Feb 28 2017 Debarshi Ray <rishi@fedoraproject.org> - 3.22.1-1
+- Update to 3.22.1
+- Drop upstreamed patches
+- Rebase downstream patches
+- Resolves: #1386964
+
 * Fri Jul 22 2016 Debarshi Ray <rishi@fedoraproject.org> - 3.14.3-13
 - Fix the Obsoletes to replace nautilus-open-terminal
 - Resolves: #1341615

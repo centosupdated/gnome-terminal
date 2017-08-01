@@ -1,4 +1,4 @@
-From 4efd87ab574efc54a14e946ea7f3d4c9f0a92cfd Mon Sep 17 00:00:00 2001
+From 8087ce330eae46e35ea4973215631f2789712247 Mon Sep 17 00:00:00 2001
 From: Debarshi Ray <debarshir@gnome.org>
 Date: Fri, 13 May 2016 19:43:29 +0200
 Subject: [PATCH 1/2] schemas: screen: Add a setting to configure the scroll
@@ -12,10 +12,10 @@ https://bugzilla.redhat.com/show_bug.cgi?id=1103380
  3 files changed, 22 insertions(+)
 
 diff --git a/src/org.gnome.Terminal.gschema.xml b/src/org.gnome.Terminal.gschema.xml
-index 8910ddd3beee..c5741fd49b01 100644
+index 14cfacdb40cb..3606e1dac98a 100644
 --- a/src/org.gnome.Terminal.gschema.xml
 +++ b/src/org.gnome.Terminal.gschema.xml
-@@ -328,6 +328,17 @@
+@@ -397,6 +397,17 @@
        <summary>Adjust the amount of transparency</summary>
        <description>A value between 0 and 100, where 0 is opaque and 100 is fully transparent.</description>
      </key>
@@ -34,10 +34,10 @@ index 8910ddd3beee..c5741fd49b01 100644
  
    <!-- Keybinding settings -->
 diff --git a/src/terminal-schemas.h b/src/terminal-schemas.h
-index a3849eb05425..42d542f7ed34 100644
+index a6d2a92ee816..2338f93ded95 100644
 --- a/src/terminal-schemas.h
 +++ b/src/terminal-schemas.h
-@@ -65,6 +65,8 @@ G_BEGIN_DECLS
+@@ -73,6 +73,8 @@ G_BEGIN_DECLS
  
  #define TERMINAL_PROFILE_USE_TRANSPARENT_BACKGROUND      "use-transparent-background"
  #define TERMINAL_PROFILE_BACKGROUND_TRANSPARENCY_PERCENT "background-transparency-percent"
@@ -47,10 +47,10 @@ index a3849eb05425..42d542f7ed34 100644
  #define TERMINAL_SETTING_CONFIRM_CLOSE_KEY              "confirm-close"
  #define TERMINAL_SETTING_DEFAULT_SHOW_MENUBAR_KEY       "default-show-menubar"
 diff --git a/src/terminal-screen.c b/src/terminal-screen.c
-index 7dcc5d4f7800..c0acb3c004ff 100644
+index ae7b07bc0e9a..2857ea1fdd2c 100644
 --- a/src/terminal-screen.c
 +++ b/src/terminal-screen.c
-@@ -789,6 +789,15 @@ terminal_screen_profile_changed_cb (GSettings     *profile,
+@@ -1011,6 +1011,15 @@ terminal_screen_profile_changed_cb (GSettings     *profile,
      vte_terminal_set_scroll_on_output (vte_terminal,
                                         g_settings_get_boolean (profile, TERMINAL_PROFILE_SCROLL_ON_OUTPUT_KEY));
    if (!prop_name ||
@@ -67,10 +67,10 @@ index 7dcc5d4f7800..c0acb3c004ff 100644
        prop_name == I_(TERMINAL_PROFILE_SCROLLBACK_UNLIMITED_KEY))
      {
 -- 
-2.5.0
+2.9.3
 
 
-From 311b4e00085d864501f3e700be8b32d9af076960 Mon Sep 17 00:00:00 2001
+From 6980bbb9eea5e2859dae40d131d0e74a9904714d Mon Sep 17 00:00:00 2001
 From: Debarshi Ray <debarshir@gnome.org>
 Date: Fri, 13 May 2016 19:45:03 +0200
 Subject: [PATCH 2/2] profile: Expose the scroll speed setting in the UI
@@ -82,10 +82,10 @@ https://bugzilla.redhat.com/show_bug.cgi?id=1103380
  2 files changed, 84 insertions(+)
 
 diff --git a/src/profile-editor.c b/src/profile-editor.c
-index dac5341336b6..47ed544a5013 100644
+index a240a37d7573..e1052e9e012d 100644
 --- a/src/profile-editor.c
 +++ b/src/profile-editor.c
-@@ -1109,6 +1109,23 @@ terminal_profile_edit (GSettings  *profile,
+@@ -1236,6 +1236,23 @@ terminal_profile_edit (GSettings  *profile,
                     gtk_builder_get_object (builder, "background-transparent-adjustment"),
                     "value", G_SETTINGS_BIND_GET | G_SETTINGS_BIND_SET);
  
@@ -110,7 +110,7 @@ index dac5341336b6..47ed544a5013 100644
  
    terminal_util_bind_mnemonic_label_sensitivity (editor);
 diff --git a/src/profile-preferences.ui b/src/profile-preferences.ui
-index 25a284e2bd56..791c151739a8 100644
+index e16ee4332e99..906770d9a9bf 100644
 --- a/src/profile-preferences.ui
 +++ b/src/profile-preferences.ui
 @@ -28,6 +28,12 @@
@@ -123,10 +123,10 @@ index 25a284e2bd56..791c151739a8 100644
 +    <property name="step_increment">1</property>
 +    <property name="page_increment">5</property>
 +  </object>
-   <object class="GtkListStore" id="model1">
+   <object class="GtkListStore" id="cjk-ambiguous-width-model">
      <columns>
        <!-- column-name gchararray -->
-@@ -1682,6 +1688,67 @@
+@@ -1762,6 +1768,67 @@
                    </packing>
                  </child>
                  <child>
@@ -195,5 +195,5 @@ index 25a284e2bd56..791c151739a8 100644
                      <property name="label" translatable="yes">_Show scrollbar</property>
                      <property name="visible">True</property>
 -- 
-2.5.0
+2.9.3
 
