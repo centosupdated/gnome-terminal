@@ -7,7 +7,7 @@
 
 Name: gnome-terminal
 Version: 3.28.3
-Release: 1%{?dist}
+Release: 2%{?dist}
 Summary: Terminal emulator for GNOME
 
 License: GPLv3+ and GFDL and LGPLv2+
@@ -18,6 +18,10 @@ Source1: org.gnome.Terminal.gschema.override
 Patch100: gnome-terminal-notify-open-title-transparency.patch
 Patch101: 0001-build-Don-t-treat-warnings-as-errors.patch
 
+# https://bugzilla.redhat.com/show_bug.cgi?id=1612688
+Patch102: 0001-Add-a-manual.patch
+
+BuildRequires: docbook-style-xsl
 BuildRequires: glib2-devel >= %{glib2_version}
 BuildRequires: gtk3-devel >= %{gtk3_version}
 BuildRequires: gsettings-desktop-schemas-devel
@@ -29,6 +33,7 @@ BuildRequires: gnome-common
 BuildRequires: autoconf automake libtool
 BuildRequires: itstool
 BuildRequires: dconf-devel
+BuildRequires: libxslt
 BuildRequires: libuuid-devel
 BuildRequires: nautilus-devel
 BuildRequires: gnome-shell
@@ -61,6 +66,7 @@ option to the right-click context menu in Nautilus.
 %setup -q
 %patch100 -p1 -b .notify-open-title-transparency
 %patch101 -p1 -b .warnings
+%patch102 -p1 -b .manual
 
 %build
 autoreconf -f -i
@@ -93,6 +99,7 @@ make check
 %{_datadir}/glib-2.0/schemas/org.gnome.Terminal.gschema.xml
 %{_datadir}/glib-2.0/schemas/org.gnome.Terminal.gschema.override
 %{_datadir}/gnome-shell
+%{_datadir}/man/man1/gnome-terminal.1*
 %{_userunitdir}/gnome-terminal-server.service
 
 %files nautilus
@@ -100,6 +107,10 @@ make check
 %{_datadir}/metainfo/org.gnome.Terminal.Nautilus.metainfo.xml
 
 %changelog
+* Fri Jun 19 2020 Debarshi Ray <rishi@fedoraproject.org> - 3.28.3-2
+- Add a manual
+- Resolves: #1612688
+
 * Wed Dec 11 2019 Debarshi Ray <rishi@fedoraproject.org> - 3.28.3-1
 - Update to 3.28.3
 - Resolves: #1642427
