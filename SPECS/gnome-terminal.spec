@@ -7,7 +7,7 @@
 
 Name: gnome-terminal
 Version: 3.28.2
-Release: 2%{?dist}
+Release: 3%{?dist}
 Summary: Terminal emulator for GNOME
 
 License: GPLv3+ and GFDL
@@ -15,6 +15,7 @@ URL: http://www.gnome.org/
 Source0: http://download.gnome.org/sources/gnome-terminal/3.28/gnome-terminal-%{version}.tar.xz
 
 Patch0: 0001-client-legacy-Fix-invalid-free.patch
+Patch1: 0001-search-Fix-Match-case-to-always-take-effect-immediat.patch
 
 Patch100: %{name}-notify-open-title-transparency.patch
 
@@ -69,6 +70,7 @@ option to the right-click context menu in Nautilus.
 %prep
 %setup -q
 %patch0 -p1 -b .client-free
+%patch1 -p1 -b .fix-match-case
 %patch100 -p1 -b .notify-open-title-transparency
 %patch101 -p1 -b .unsupported-locale
 %patch102 -p1 -b .scroll-speed
@@ -117,6 +119,10 @@ fi
 %{_datadir}/metainfo/org.gnome.Terminal.Nautilus.metainfo.xml
 
 %changelog
+* Thu May 28 2020 Debarshi Ray <rishi@fedoraproject.org> - 3.28.2-3
+- Fix "Match case" to always take effect immediately
+- Resolves: #1442629
+
 * Fri Jun 08 2018 Debarshi Ray <rishi@fedoraproject.org> - 3.28.2-2
 - Backport fix for client-side memory error (GNOME/gnome-terminal#1)
 - Bump BuildRequires versions

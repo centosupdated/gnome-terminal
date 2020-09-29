@@ -1,4 +1,4 @@
-From 2f7053f5fa9154437b9397cd204a38e2686107bc Mon Sep 17 00:00:00 2001
+From 53d859856c5977de5e44fc1098c5e3e6808cb842 Mon Sep 17 00:00:00 2001
 From: Christian Persch <chpe@src.gnome.org>
 Date: Tue, 29 May 2018 10:47:22 +0200
 Subject: [PATCH] client: legacy: Fix invalid free
@@ -6,6 +6,7 @@ Subject: [PATCH] client: legacy: Fix invalid free
 Use g_free() for memory allocated with g_new().
 
 https://gitlab.gnome.org/GNOME/gnome-terminal/issues/1
+(cherry picked from commit 2f7053f5fa9154437b9397cd204a38e2686107bc)
 ---
  src/terminal-options.c | 2 +-
  1 file changed, 1 insertion(+), 1 deletion(-)
@@ -24,5 +25,5 @@ index d1e8a4a4ca48..83ead8909a52 100644
  
  static GOptionContext *
 -- 
-2.14.3
+2.25.4
 

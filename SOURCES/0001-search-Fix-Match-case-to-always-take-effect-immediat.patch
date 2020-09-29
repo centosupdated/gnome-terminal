@@ -1,0 +1,36 @@
+From 99e7d739bd58ecd5d01b8343d53f26a20d28f631 Mon Sep 17 00:00:00 2001
+From: Egmont Koblinger <egmont@gmail.com>
+Date: Sat, 16 Jun 2018 23:28:47 +0200
+Subject: [PATCH] search: Fix "Match case" to always take effect immediately
+
+https://gitlab.gnome.org/GNOME/gnome-terminal/issues/4
+(cherry picked from commit d7a5f53332fbba3bd2397589afc40e000aab3081)
+---
+ src/terminal-search-popover.c | 4 +++-
+ 1 file changed, 3 insertions(+), 1 deletion(-)
+
+diff --git a/src/terminal-search-popover.c b/src/terminal-search-popover.c
+index 81979b217bc2..8d814cf4f995 100644
+--- a/src/terminal-search-popover.c
++++ b/src/terminal-search-popover.c
+@@ -310,6 +310,8 @@ update_regex (TerminalSearchPopover *popover)
+     priv->regex = NULL;
+   }
+ 
++  priv->regex_caseless = caseless;
++
+   update_sensitivity (popover);
+ 
+   g_object_notify_by_pspec (G_OBJECT (popover), pspecs[PROP_REGEX]);
+@@ -350,7 +352,7 @@ terminal_search_popover_init (TerminalSearchPopover *popover)
+   GtkWidget *widget = GTK_WIDGET (popover);
+ 
+   priv->regex_pattern = 0;
+-  priv->regex_caseless = FALSE;
++  priv->regex_caseless = TRUE;
+ 
+   gtk_widget_init_template (widget);
+ 
+-- 
+2.25.4
+
