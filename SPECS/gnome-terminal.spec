@@ -7,7 +7,7 @@
 
 Name: gnome-terminal
 Version: 3.28.3
-Release: 2%{?dist}
+Release: 3%{?dist}
 Summary: Terminal emulator for GNOME
 
 License: GPLv3+ and GFDL and LGPLv2+
@@ -20,6 +20,9 @@ Patch101: 0001-build-Don-t-treat-warnings-as-errors.patch
 
 # https://bugzilla.redhat.com/show_bug.cgi?id=1612688
 Patch102: 0001-Add-a-manual.patch
+
+# https://bugzilla.redhat.com/show_bug.cgi?id=837035
+Patch103: gnome-terminal-keypad-accels.patch
 
 BuildRequires: docbook-style-xsl
 BuildRequires: glib2-devel >= %{glib2_version}
@@ -67,6 +70,7 @@ option to the right-click context menu in Nautilus.
 %patch100 -p1 -b .notify-open-title-transparency
 %patch101 -p1 -b .warnings
 %patch102 -p1 -b .manual
+%patch103 -p1 -b .keypad-accels
 
 %build
 autoreconf -f -i
@@ -107,6 +111,11 @@ make check
 %{_datadir}/metainfo/org.gnome.Terminal.Nautilus.metainfo.xml
 
 %changelog
+* Mon Nov 30 2020 Debarshi Ray <rishi@fedoraproject.org> - 3.28.3-3
+- Support using the '0', '+' and '-' keys from the numeric keypad as
+  accelerators
+- Resolves: #837035
+
 * Fri Jun 19 2020 Debarshi Ray <rishi@fedoraproject.org> - 3.28.3-2
 - Add a manual
 - Resolves: #1612688
