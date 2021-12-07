@@ -6,40 +6,36 @@
 %define vte_version 0.64.0
 %define desktop_file_utils_version 0.2.90
 
-Name: gnome-terminal
-Version: 3.40.1
-Release: 2%{?dist}
+Name:    gnome-terminal
+Version: 3.40.3
+Release: 1%{?dist}
 Summary: Terminal emulator for GNOME
 
 License: GPLv3+ and GFDL and LGPLv2+
-URL: http://www.gnome.org/
-Source0: http://download.gnome.org/sources/gnome-terminal/3.40/gnome-terminal-%{version}.tar.xz
+URL:     https://wiki.gnome.org/Apps/Terminal
+Source0: https://download.gnome.org/sources/%{name}/3.40/%{name}-%{version}.tar.xz
 Source1: org.gnome.Terminal.gschema.override
 
-Patch0:  gnome-terminal-backports-from-upstream.patch
-
 Patch100: gnome-terminal-cntr-ntfy-autottl-ts.patch
-Patch101: 0001-build-Don-t-treat-warnings-as-errors.patch
 
-BuildRequires: docbook-style-xsl
-BuildRequires: glib2-devel >= %{glib2_version}
-BuildRequires: gtk3-devel >= %{gtk3_version}
-BuildRequires: gsettings-desktop-schemas-devel
-BuildRequires: vte291-devel >= %{vte_version}
+BuildRequires: pkgconfig(dconf)
+BuildRequires: pkgconfig(glib-2.0) >= %{glib2_version}
+BuildRequires: pkgconfig(gsettings-desktop-schemas)
+BuildRequires: pkgconfig(gtk+-3.0) >= %{gtk3_version}
+BuildRequires: pkgconfig(libnautilus-extension)
+BuildRequires: pkgconfig(libpcre2-8)
+BuildRequires: pkgconfig(uuid)
+BuildRequires: pkgconfig(vte-2.91) >= %{vte_version}
 BuildRequires: desktop-file-utils >= %{desktop_file_utils_version}
+BuildRequires: docbook-style-xsl
 BuildRequires: gettext-devel >= %{gettext_version}
-BuildRequires: autoconf automake libtool
-BuildRequires: itstool
-BuildRequires: dconf-devel
-BuildRequires: libuuid-devel
-BuildRequires: libxslt
-BuildRequires: nautilus-devel
+BuildRequires: gcc
 BuildRequires: gnome-shell
-BuildRequires: pcre2-devel
-BuildRequires: systemd
-BuildRequires: vala-devel
-BuildRequires: yelp-tools
+BuildRequires: itstool
+BuildRequires: libxslt
 BuildRequires: make
+BuildRequires: systemd-rpm-macros
+BuildRequires: yelp-tools
 
 Requires: dbus
 Requires: glib2%{?_isa} >= %{glib2_version}
@@ -63,13 +59,9 @@ This package provides a Nautilus extension that adds the 'Open in Terminal'
 option to the right-click context menu in Nautilus.
 
 %prep
-%setup -q
-%patch0 -p1 -b .backports
-%patch100 -p1 -b .cntr-ntfy-autottl-ts
-%patch101 -p1 -b .warnings
+%autosetup -p1
 
 %build
-autoreconf -f -i
 %configure \
     --disable-silent-rules \
     --disable-static \
@@ -82,14 +74,14 @@ autoreconf -f -i
 %install
 %make_install
 
-rm -f $RPM_BUILD_ROOT%{_libdir}/nautilus/extensions-3.0/*.la
+rm -f %{buildroot}%{_libdir}/nautilus/extensions-3.0/*.la
 
-cp %{SOURCE1} $RPM_BUILD_ROOT%{_datadir}/glib-2.0/schemas
+install -p -m 644 %{SOURCE1} %{buildroot}%{_datadir}/glib-2.0/schemas
 
 %find_lang %{gettext_package} --with-gnome
 
 %check
-desktop-file-validate $RPM_BUILD_ROOT%{_datadir}/applications/org.gnome.Terminal.desktop
+desktop-file-validate %{buildroot}%{_datadir}/applications/org.gnome.Terminal.desktop
 make check
 
 %files -f %{gettext_package}.lang
@@ -107,13 +99,21 @@ make check
 %{_datadir}/icons/hicolor/scalable/apps/org.gnome.Terminal.svg
 %{_datadir}/icons/hicolor/symbolic/apps/org.gnome.Terminal-symbolic.svg
 %{_datadir}/man/man1/gnome-terminal.1*
+
+%dir %{_libdir}/gnome-terminal
+%{_libdir}/gnome-terminal/gschemas.compiled
+
 %{_userunitdir}/gnome-terminal-server.service
 
 %files nautilus
 %{_libdir}/nautilus/extensions-3.0/libterminal-nautilus.so
 %{_datadir}/metainfo/org.gnome.Terminal.Nautilus.metainfo.xml
 
+
 %changelog
+* Thu Sep 16 2021 David King <amigadave@amigadave.com> - 3.40.3-1
+- Update to 3.40.3 (#1998957)
+
 * Mon Aug 09 2021 Mohan Boddu <mboddu@redhat.com> - 3.40.1-2
 - Rebuilt for IMA sigs, glibc 2.34, aarch64 flags
   Related: rhbz#1991688
